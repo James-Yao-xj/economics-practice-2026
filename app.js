@@ -2,7 +2,7 @@
 const KEY = 'economics-practice-v1';
 const $ = (id) => document.getElementById(id);
 let bank, questions, page = 1;
-const pageSize = 10;
+const pageSize = 1;
 let records = {};
 try { records = JSON.parse(localStorage.getItem(KEY) || '{}'); }
 catch { $('notice').textContent = '无法读取本机记录，本次仍可继续练习。'; }
@@ -31,27 +31,42 @@ function filtered() {
   });
 }
 
-function imageBlock(images, description) {
-  const button = document.createElement('button');
-  button.className = 'source-images';
-  button.type = 'button';
-  button.setAttribute('aria-label', `放大查看${description}`);
-  images.forEach((im, i) => {
-    const img = document.createElement('img');
-    img.src = im.src; img.width = im.width; img.height = im.height;
-    img.loading = 'lazy'; img.alt = `${description}（第 ${i+1} 段）`;
-    button.append(img);
-  });
-  button.onclick = () => openViewer(images, description);
-  return button;
+/** Create selectable text and render only delimited LaTeX with KaTeX. */
+function textBlock(text, className = 'rich-text') {
+  const block = document.createElement('div'); block.className = className;
+  const pieces = text.split(/(\$\$[\s\S]*?\$\$|\$[^$]*?\$)/g);
+  for (const piece of pieces) {
+    if (piece.startsWith('$')) {
+      const display = piece.startsWith('$$');
+      const math = document.createElement(display ? 'div' : 'span');
+      math.className = display ? 'math-block' : 'math-inline';
+      const tex = piece.slice(display ? 2 : 1, display ? -2 : -1);
+      katex.render((display ? '' : '\\displaystyle ') + tex, math, {
+        displayMode: display, throwOnError: false, trust: false, strict: 'ignore',
+      });
+      block.append(math);
+    } else piece.split(/\n\s*\n/).forEach((part, i) => {
+      if (i) block.append(document.createElement('br'), document.createElement('br'));
+      block.append(document.createTextNode(part.replace(/\n/g, '')));
+    });
+  }
+  return block;
 }
 
-function openViewer(images, title) {
-  $('viewer-title').textContent = title;
-  $('viewer-content').replaceChildren(...images.map(im => {
-    const img = document.createElement('img'); img.src = im.src; img.alt = title; return img;
-  }));
-  $('viewer').showModal();
+function contextBlock(context) {
+  const block = textBlock(context.body);
+  if (context.table) {
+    const wrapper = document.createElement('div'); wrapper.className = 'table-wrap';
+    const table = document.createElement('table');
+    const caption = document.createElement('caption'); caption.textContent = '离散交换案例偏好排序'; table.append(caption);
+    const thead = document.createElement('thead'); const headings = document.createElement('tr');
+    context.table.headers.forEach(text => {const th = document.createElement('th'); th.scope = 'col'; th.textContent = text; headings.append(th);});
+    thead.append(headings); table.append(thead);
+    const tbody = document.createElement('tbody');
+    context.table.rows.forEach(row => {const tr = document.createElement('tr'); row.forEach(text => {const td = document.createElement('td'); td.textContent = text; tr.append(td);}); tbody.append(tr);});
+    table.append(tbody); wrapper.append(table); block.append(wrapper);
+  }
+  return block;
 }
 
 function renderCard(q) {
@@ -69,22 +84,11 @@ function renderCard(q) {
   if (q.context || q.contextQuestion) {
     const ctx = document.createElement('details'); ctx.className = 'context';
     const summary = document.createElement('summary'); summary.textContent = q.context === 'appendix' ? '查看附录 A · 偏好排序表' : '查看本题共用条件';
-    ctx.append(summary, imageBlock(q.context ? bank.contexts[q.context].images : bank.questions.find(p => p.id === q.contextQuestion).images, '共用条件'));
+    ctx.append(summary, contextBlock(q.context ? bank.contexts[q.context] : {body: bank.questions.find(p => p.id === q.contextQuestion).body}));
     card.append(ctx);
   }
-  // Use reflow text for concept questions that contain no complex formula.
-  const reflow = q.kind === 'choice' && ((q.number <= 32 && ![19,27].includes(q.number)) || (q.number >= 110 && q.number <= 146));
-  if (reflow) {
-    const parts = q.text.split(/\n(?=[ABCD]\.\s)/);
-    const content = document.createElement('div'); content.className = 'question-text';
-    parts.forEach((part, index) => {
-      const p = document.createElement('p');
-      p.textContent = part.replace(/\n/g, '').replace(index === 0 ? /^\d+\.\s*/ : /^$/, '');
-      if (index > 0) p.className = 'text-option';
-      content.append(p);
-    });
-    card.append(content);
-  } else card.append(imageBlock(q.images, q.text));
+  card.append(textBlock(q.body, 'rich-text question-body'));
+  const choices = document.createElement('div'); choices.className = 'choices';
   const feedback = document.createElement('p'); feedback.className = 'feedback'; feedback.setAttribute('role', 'status');
   const showResult = () => {
     const record = records[q.id] || {};
@@ -95,11 +99,13 @@ function renderCard(q) {
     const form = document.createElement('form'); form.className = 'answerrow';
     const input = document.createElement('input'); input.className = 'answer-input'; input.maxLength = 1; input.placeholder = 'A～D'; input.value = r.answer || ''; input.setAttribute('aria-label', `第 ${q.number} 题答案`); input.autocomplete = 'off';
     const options = 'ABCD'.split('').map(letter => {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'option'; button.textContent = letter;
-      button.onclick = () => { input.value = letter; syncOptions(); input.focus(); };
-      form.append(button); return button;
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'choice-option';
+      const key = document.createElement('span'); key.className = 'choice-key'; key.textContent = letter;
+      button.append(key, textBlock(q.options['ABCD'.indexOf(letter)]));
+      button.onclick = () => { input.value = letter; syncOptions(); };
+      choices.append(button); return button;
     });
-    function syncOptions() { options.forEach(b => b.setAttribute('aria-pressed', b.textContent === input.value.toUpperCase())); }
+    function syncOptions() { options.forEach((b, i) => b.setAttribute('aria-pressed', 'ABCD'[i] === input.value.normalize('NFKC').trim().toUpperCase())); }
     input.oninput = syncOptions; syncOptions();
     const submit = document.createElement('button'); submit.className = 'check'; submit.textContent = '判断答案'; submit.type = 'submit';
     form.append(input, submit);
@@ -109,7 +115,7 @@ function renderCard(q) {
       if (!/^[ABCD]$/.test(answer)) { feedback.textContent = '请输入 A、B、C 或 D。'; feedback.className = 'feedback wrong'; input.focus(); return; }
       const record = records[q.id] ||= {}; record.answer = answer; record.result = answer === q.answer ? 'correct' : 'wrong'; save(); showResult();
     };
-    card.append(form, feedback);
+    card.append(choices, form, feedback);
   } else {
     const label = document.createElement('label'); label.className = 'draft-label'; label.textContent = '我的推导草稿（自动保存）';
     const draft = document.createElement('textarea'); draft.value = r.draft || ''; draft.placeholder = '写下思路、公式或结论，再展开原册解析。';
@@ -124,7 +130,7 @@ function renderCard(q) {
     summary.textContent = details.open ? '收起答案与解析' : '显示答案与解析';
     if (details.open && details.children.length === 1) {
       if (q.kind === 'choice') { const answer = document.createElement('p'); answer.textContent = `参考答案：${q.answer}`; details.append(answer); }
-      details.append(imageBlock(q.explanation, q.answerText));
+      details.append(textBlock(q.solution));
       if (q.kind === 'essay') {
         const row = document.createElement('div'); row.className = 'answerrow';
         for (const [text, result] of [['我已掌握','correct'],['需要复习','wrong']]) {
@@ -142,7 +148,7 @@ function renderCard(q) {
 function render() {
   const list = filtered();
   const pages = Math.max(1, Math.ceil(list.length / pageSize));
-  page = Math.min(page, pages);
+  page = Math.max(1, Math.min(page, pages));
   $('count').textContent = `共 ${list.length} 题`;
   $('questions').replaceChildren(...list.slice((page-1)*pageSize, page*pageSize).map(renderCard));
   if (!list.length) {
@@ -152,18 +158,26 @@ function render() {
   }
   $('page-info').textContent = `${page} / ${pages}`;
   $('prev').disabled = page === 1; $('next').disabled = page === pages;
+  $('jump').max = pages; $('jump').value = page; $('jump').disabled = !list.length;
+  if (list.length) history.replaceState(null, '', `#q=${list[page-1].id}`);
 }
 
 for (const id of ['search','group','status']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => {page = 1; render();});
 for (const [id, delta] of [['prev',-1],['next',1]]) $(id).onclick = () => {page += delta; render(); $('questions').scrollIntoView({block:'start'});};
+$('jump-form').onsubmit = e => {e.preventDefault();page=Number($('jump').value);render();$('questions').scrollIntoView({block:'start'});};
 $('shuffle').onclick = () => {
   for (let i=questions.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1)); [questions[i],questions[j]]=[questions[j],questions[i]];}
   page=1;render();
 };
 $('reset-order').onclick = () => {questions = [...bank.questions];page=1;render();};
 $('close-viewer').onclick = () => $('viewer').close();
-$('help').onclick = () => openViewer([...bank.contexts.intro1.images,...bank.contexts.intro2.images], '原册题目约定');
+$('help').onclick = () => {$('viewer-title').textContent='题目约定';$('viewer-content').replaceChildren(contextBlock(bank.contexts.intro1),contextBlock(bank.contexts.intro2));$('viewer').showModal();};
 $('clear').onclick = () => {$('clear-confirm').hidden = false;};
 $('clear-no').onclick = () => {$('clear-confirm').hidden = true;};
 $('clear-yes').onclick = () => {records={};save();render();$('clear-confirm').hidden=true;};
-fetch('questions.json').then(response => {if(!response.ok) throw new Error('题库请求失败'); return response.json();}).then(data => {bank=data;questions=[...bank.questions];updateSummary();render();}).catch(() => {$('questions').textContent='题库加载失败，请刷新页面重试。';$('summary').textContent='暂时无法载入题库';});
+fetch('questions.json?v=text-2').then(response => {if(!response.ok) throw new Error('题库请求失败'); return response.json();}).then(data => {
+  bank=data;questions=[...bank.questions];
+  const requested=location.hash.match(/^#q=([a-z0-9]+)$/)?.[1];
+  if(requested) page=Math.max(1,questions.findIndex(q=>q.id===requested)+1);
+  updateSummary();render();
+}).catch(() => {$('questions').textContent='题库加载失败，请刷新页面重试。';$('summary').textContent='暂时无法载入题库';});
