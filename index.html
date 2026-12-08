@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>经济学原理 · 期末练习</title>
+  <meta name="description" content="205 道单选题与 9 道推导题，逐题练习、答案判断与原版解析。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#questions">跳到题目</a>
+<header>
+  <div class="eyebrow">2026 / 期末题库（上）</div>
+  <h1>经济学原理<span>逐题练习。</span></h1>
+  <p class="intro">想清楚，再看解析。205 道单选 · 9 道推导</p>
+  <div class="summary" id="summary" aria-live="polite">正在载入题库…</div>
+</header>
+<main>
+  <section class="tools" aria-label="练习筛选">
+    <div class="toolrow">
+      <label class="search"><span class="sr-only">搜索题目或题号</span><input id="search" type="search" placeholder="搜索关键词或题号" autocomplete="off"></label>
+      <label><span class="sr-only">题目分组</span><select id="group"><option value="">全部题目</option><option>第一次作业</option><option>第二次作业</option><option>推导大题</option></select></label>
+      <label><span class="sr-only">练习状态</span><select id="status"><option value="">全部状态</option><option value="new">未作答</option><option value="wrong">错题</option><option value="star">已收藏</option><option value="done">已掌握</option></select></label>
+    </div>
+    <div class="toolrow secondary"><span id="count"></span><button id="shuffle" type="button">打乱顺序</button><button id="reset-order" type="button">恢复顺序</button><button id="help" type="button">题目约定</button></div>
+  </section>
+  <p class="hint">单选可点选或输入 A / B / C / D，回车判分。推导题保存草稿并对照自评。点击题图可放大。</p>
+  <div id="notice" role="status"></div>
+  <section id="questions" aria-label="题目卡片"><p>正在载入题目与解析…</p></section>
+  <nav class="pagination" aria-label="题目分页"><button id="prev">上一页</button><span id="page-info"></span><button id="next">下一页</button></nav>
+</main>
+<footer><p>题目与解析来自所提供的习题册。原版公式保留，答案依原册。</p><p>进度和草稿只保存在当前浏览器。<button id="clear">清空练习记录</button></p><div id="clear-confirm" hidden>将删除当前浏览器的答题、收藏和草稿。<button id="clear-yes">确认清空</button> <button id="clear-no">取消</button></div></footer>
+<dialog id="viewer"><div class="dialogbar"><strong id="viewer-title">原版题目</strong><button id="close-viewer" autofocus>关闭</button></div><div id="viewer-content"></div></dialog>
+<noscript>请启用 JavaScript，以使用题库和答案判断功能。</noscript>
+</body></html>
