@@ -3,32 +3,32 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>经济学原理 · 期末练习</title>
-  <meta name="description" content="205 道单选题与 9 道推导题，逐题练习、答案判断与原版解析。">
+  <meta name="description" content="398 道单选题与 16 道计算题，逐题练习、答案判断与原版解析。">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=text-2">
+  <link rel="stylesheet" href="style.css?v=both-1">
   <script src="vendor/katex/katex.min.js" defer></script>
-  <script src="app.js?v=text-2" defer></script>
+  <script src="app.js?v=both-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#questions">跳到题目</a>
 <header>
-  <div class="eyebrow">2026 / 期末题库（上）</div>
+  <div class="eyebrow">2026 / 期末题库（上下册）</div>
   <h1>经济学原理<span>逐题练习。</span></h1>
-  <p class="intro">想清楚，再看解析。205 道单选 · 9 道推导</p>
+  <p class="intro">想清楚，再看解析。398 道单选 · 16 道计算</p>
   <div class="summary" id="summary" aria-live="polite">正在载入题库…</div>
 </header>
 <main>
   <section class="tools" aria-label="练习筛选">
     <div class="toolrow">
       <label class="search"><span class="sr-only">搜索题目或题号</span><input id="search" type="search" placeholder="搜索关键词或题号" autocomplete="off"></label>
-      <label><span class="sr-only">题目分组</span><select id="group"><option value="">全部题目</option><option>第一次作业</option><option>第二次作业</option><option>推导大题</option></select></label>
+      <label><span class="sr-only">题目分组</span><select id="group"><option value="">全部题目</option><option value="上册">上册全部</option><option value="下册">下册全部</option><option>上册 · 概念选择题</option><option>上册 · 应用题</option><option>上册 · 计算题</option><option>下册 · 概念选择题</option><option>下册 · 应用题</option><option>下册 · 计算题</option></select></label>
       <label><span class="sr-only">练习状态</span><select id="status"><option value="">全部状态</option><option value="new">未作答</option><option value="wrong">错题</option><option value="star">已收藏</option><option value="done">已掌握</option></select></label>
     </div>
-    <div class="toolrow secondary"><span id="count"></span><button id="shuffle" type="button">打乱顺序</button><button id="reset-order" type="button">恢复顺序</button><button id="help" type="button">题目约定</button></div>
+    <div class="toolrow secondary"><span id="count"></span><button id="shuffle" type="button">打乱顺序</button><button id="reset-order" type="button">恢复顺序</button><button id="help" type="button">使用说明</button></div>
   </section>
-  <p class="hint">每页一道题。点选选项或输入 A / B / C / D，回车判分；推导题可保存草稿并对照自评。</p>
+  <p class="hint">每页一道题。点选选项或输入 A / B / C / D，回车判分；计算题可保存草稿并对照自评。</p>
   <div id="notice" role="status"></div>
   <section id="questions" aria-label="题目卡片"><p>正在载入题目与解析…</p></section>
   <nav class="pagination" aria-label="题目分页"><button id="prev">上一题</button><span id="page-info"></span><button id="next">下一题</button></nav>

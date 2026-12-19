@@ -6,14 +6,15 @@ const katex = require('../vendor/katex/katex.min.js');
 const bank = JSON.parse(fs.readFileSync(path.join(__dirname, '../questions.json'), 'utf8'));
 
 test('all source questions have text, explanations and valid choice options', () => {
-  assert.equal(bank.questions.length, 214);
-  assert.equal(new Set(bank.questions.map(q => q.id)).size, 214);
-  for (const [index, q] of bank.questions.entries()) {
+  assert.equal(bank.questions.length, 414);
+  assert.equal(new Set(bank.questions.map(q => q.id)).size, 414);
+  let nextChoice = 1;
+  for (const q of bank.questions) {
     assert.ok(q.body.trim(), q.id);
     assert.ok(q.solution.trim(), q.id);
     assert.ok(!('images' in q || 'explanation' in q), q.id);
     if (q.kind === 'choice') {
-      assert.equal(q.number, index + 1);
+      assert.equal(q.number, nextChoice++);
       assert.equal(q.options.length, 4);
       assert.ok(q.options.every(option => option.trim()));
       assert.match(q.answer, /^[ABCD]$/);
@@ -37,7 +38,7 @@ test('all LaTeX expressions render and have paired delimiters', () => {
       count++;
     }
   }
-  assert.ok(count > 1200);
+  assert.ok(count > 1500);
 });
 
 test('the appendix preserves all 25 rankings and the late rows', () => {

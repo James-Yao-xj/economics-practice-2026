@@ -17,7 +17,7 @@ function updateSummary() {
   const entries = Object.values(records);
   const done = entries.filter(r => r.result).length;
   const correct = entries.filter(r => r.result === 'correct').length;
-  $('summary').textContent = `已完成 ${done} / 214　·　已掌握 ${correct}　·　待复习 ${entries.filter(r => r.result === 'wrong').length}`;
+  $('summary').textContent = `已完成 ${done} / ${bank.questions.length}　·　已掌握 ${correct}　·　待复习 ${entries.filter(r => r.result === 'wrong').length}`;
 }
 
 function filtered() {
@@ -25,7 +25,7 @@ function filtered() {
   return questions.filter(q => {
     const r = records[q.id] || {};
     const status = $('status').value;
-    return (!$('group').value || q.group === $('group').value)
+    return (!$('group').value || q.group.startsWith($('group').value))
       && (!term || (/^\d+$/.test(term) ? String(q.number) === term : (q.title + q.text).toLowerCase().includes(term)))
       && (!status || (status === 'new' && !r.result) || (status === 'wrong' && r.result === 'wrong') || (status === 'star' && r.star) || (status === 'done' && r.result === 'correct'));
   });
@@ -72,7 +72,7 @@ function contextBlock(context) {
 function renderCard(q) {
   const r = records[q.id] || {};
   const card = document.createElement('article');
-  card.className = 'card'; card.id = `question-${q.id}`;
+  card.className = 'card'; card.id = `question-${q.kind === "choice" ? q.number : q.id}`;
   const head = document.createElement('div'); head.className = 'cardhead';
   const heading = document.createElement('h2');
   heading.textContent = q.kind === 'choice' ? `第 ${q.number} 题` : `${q.number}. ${q.title}`;
@@ -159,7 +159,7 @@ function render() {
   $('page-info').textContent = `${page} / ${pages}`;
   $('prev').disabled = page === 1; $('next').disabled = page === pages;
   $('jump').max = pages; $('jump').value = page; $('jump').disabled = !list.length;
-  if (list.length) history.replaceState(null, '', `#q=${list[page-1].id}`);
+  if (list.length) history.replaceState(null, '', `#q=${list[page-1].kind === 'choice' ? list[page-1].number : list[page-1].id}`);
 }
 
 for (const id of ['search','group','status']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => {page = 1; render();});
@@ -171,13 +171,13 @@ $('shuffle').onclick = () => {
 };
 $('reset-order').onclick = () => {questions = [...bank.questions];page=1;render();};
 $('close-viewer').onclick = () => $('viewer').close();
-$('help').onclick = () => {$('viewer-title').textContent='题目约定';$('viewer-content').replaceChildren(contextBlock(bank.contexts.intro1),contextBlock(bank.contexts.intro2));$('viewer').showModal();};
+$('help').onclick = () => {$('viewer-title').textContent='使用说明';$('viewer-content').replaceChildren(textBlock('上册单选第 1～205 题，下册单选第 206～398 题。两册计算题分别编号，可在分组中选择。\n\n点选答案后提交，或输入字母按回车。计算题展开解析后可自评。读图题附文字版图示信息。\n\n跳转按当前筛选结果的顺序定位，搜索可直接输入原题号。'));$('viewer').showModal();};
 $('clear').onclick = () => {$('clear-confirm').hidden = false;};
 $('clear-no').onclick = () => {$('clear-confirm').hidden = true;};
 $('clear-yes').onclick = () => {records={};save();render();$('clear-confirm').hidden=true;};
-fetch('questions.json?v=text-2').then(response => {if(!response.ok) throw new Error('题库请求失败'); return response.json();}).then(data => {
+fetch('questions.json?v=both-1').then(response => {if(!response.ok) throw new Error('题库请求失败'); return response.json();}).then(data => {
   bank=data;questions=[...bank.questions];
   const requested=location.hash.match(/^#q=([a-z0-9]+)$/)?.[1];
-  if(requested) page=Math.max(1,questions.findIndex(q=>q.id===requested)+1);
+  if(requested) page=Math.max(1,questions.findIndex(q=>String(q.kind === 'choice' ? q.number : q.id)===requested)+1);
   updateSummary();render();
 }).catch(() => {$('questions').textContent='题库加载失败，请刷新页面重试。';$('summary').textContent='暂时无法载入题库';});
