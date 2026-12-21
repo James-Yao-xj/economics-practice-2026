@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=guide-1">
+  <link rel="stylesheet" href="style.css?v=nav-2">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="guide.js?v=guide-1" defer></script>
-  <script src="app.js?v=guide-1" defer></script>
+  <script src="app.js?v=nav-2" defer></script>
 </head>
 <body>
 <a class="skip" href="#questions">跳到题目</a>
@@ -32,7 +32,7 @@
   <p class="hint">每页一道题。点选选项或输入 A / B / C / D，回车判分；计算题可保存草稿并对照自评。</p>
   <div id="notice" role="status"></div>
   <section id="questions" aria-label="题目卡片"><p>正在载入题目与解析…</p></section>
-  <nav class="pagination" aria-label="题目分页"><button id="prev">上一题</button><span id="page-info"></span><button id="next">下一题</button></nav>
+  <nav class="pagination" aria-label="题目分页"><button type="button" id="prev" disabled>上一题</button><span id="page-info" aria-live="polite"></span><button type="button" id="next" disabled>下一题</button></nav>
   <form id="jump-form" class="jump-form"><label for="jump">跳至当前列表第</label><input id="jump" type="number" inputmode="numeric" min="1" required aria-label="跳转序号"><span>题</span><button type="submit">跳转</button></form>
 </main>
 <footer><p>进度和草稿只保存在当前浏览器。<button id="clear">清空练习记录</button></p><div id="clear-confirm" hidden>将删除当前浏览器的答题、收藏和草稿。<button id="clear-yes">确认清空</button> <button id="clear-no">取消</button></div></footer>

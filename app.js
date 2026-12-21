@@ -1,7 +1,7 @@
 /* Keep all practice data in this browser. No account is required. */
 const KEY = 'economics-practice-v1';
 const $ = (id) => document.getElementById(id);
-let bank, questions, page = 1;
+let bank, questions, current, page = 1;
 const pageSize = 1;
 let records = {};
 try { records = JSON.parse(localStorage.getItem(KEY) || '{}'); }
@@ -20,13 +20,18 @@ function updateSummary() {
   $('summary').textContent = `已完成 ${done} / ${bank.questions.length}　·　已掌握 ${correct}　·　待复习 ${entries.filter(r => r.result === 'wrong').length}`;
 }
 
+function numberSearch() {
+  const value = $('search').value.trim().normalize('NFKC');
+  return /^\d+$/.test(value) ? value : '';
+}
+
 function filtered() {
-  const term = $('search').value.trim().toLowerCase();
+  const term = numberSearch() ? '' : $('search').value.trim().toLowerCase();
   return questions.filter(q => {
     const r = records[q.id] || {};
     const status = $('status').value;
     return (!$('group').value || q.group.startsWith($('group').value))
-      && (!term || (/^\d+$/.test(term) ? String(q.number) === term : (q.title + q.text).toLowerCase().includes(term)))
+      && (!term || (q.title + q.text).toLowerCase().includes(term))
       && (!status || (status === 'new' && !r.result) || (status === 'wrong' && r.result === 'wrong') || (status === 'star' && r.star) || (status === 'done' && r.result === 'correct'));
   });
 }
@@ -149,9 +154,17 @@ function renderCard(q) {
 }
 
 function render() {
-  const list = filtered();
+  if (!questions) return;
+  let list = filtered();
+  const number = numberSearch();
+  if (number) {
+    const index = list.findIndex(q => q.number === Number(number));
+    if (index < 0) list = [];
+    else page = index + 1;
+  }
   const pages = Math.max(1, Math.ceil(list.length / pageSize));
   page = Math.max(1, Math.min(page, pages));
+  current = list[page-1];
   $('count').textContent = `共 ${list.length} 题`;
   $('questions').replaceChildren(...list.slice((page-1)*pageSize, page*pageSize).map(renderCard));
   if (!list.length) {
@@ -166,8 +179,28 @@ function render() {
 }
 
 for (const id of ['search','group','status']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => {page = 1; render();});
-for (const [id, delta] of [['prev',-1],['next',1]]) $(id).onclick = () => {page += delta; render(); $('questions').scrollIntoView({block:'start'});};
-$('jump-form').onsubmit = e => {e.preventDefault();page=Number($('jump').value);render();$('questions').scrollIntoView({block:'start'});};
+function goTo(target) {
+  if (numberSearch()) $('search').value = '';
+  page = target;
+  render();
+  $('questions').scrollIntoView({block:'start'});
+}
+
+for (const [id, delta] of [['prev',-1],['next',1]]) {
+  $(id).onclick = () => {
+    if (!current) return;
+    // Grading or un-starring may remove the card from the filtered list.
+    const list = filtered();
+    const index = list.indexOf(current);
+    if (index >= 0) goTo(index + 1 + delta);
+    else {
+      const position = questions.indexOf(current);
+      const before = list.filter(q => questions.indexOf(q) < position).length;
+      goTo(before + (delta > 0 ? 1 : 0));
+    }
+  };
+}
+$('jump-form').onsubmit = e => {e.preventDefault();goTo(Number($('jump').value));};
 $('shuffle').onclick = () => {
   for (let i=questions.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1)); [questions[i],questions[j]]=[questions[j],questions[i]];}
   page=1;render();
