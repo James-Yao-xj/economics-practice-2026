@@ -3,3 +3,21 @@
 /* Long equations scroll inside their own line instead of widening the page. */
 .katex{font-size:1.05em}.math-block{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:8px 0;margin:8px 0}.math-block .katex-display{margin:0;text-align:left}.math-block .katex-display>.katex{text-align:left}.math-inline{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:4px 0}.table-wrap{max-width:100%;overflow-x:auto;margin-top:24px}table{border-collapse:collapse;width:100%;font-size:.875rem;line-height:20px}caption{text-align:left;font-weight:600;margin-bottom:12px}th,td{border:1px solid var(--line);padding:8px;text-align:center}th{font-weight:600;background:#f2f4f7}
 @media(max-width:600px){header,main,footer{padding-left:16px;padding-right:16px}header{padding-top:24px}h1{font-size:1.5rem;line-height:32px}h1 span{margin-left:8px}.card{padding:16px}.toolrow>label:first-child{flex-basis:100%}select{font-size:.875rem}.secondary{gap:12px}.rich-text{font-size:1.125rem;line-height:28px}.choice-option{padding:12px}.choice-option .rich-text{font-size:1rem;line-height:24px}.cardhead{margin-bottom:16px}.question-body{margin-bottom:16px}.context .rich-text{font-size:1rem;line-height:28px}.jump-form{gap:8px}}
+
+.guide{margin-top:24px;border-top:1px solid var(--line)}
+.guide h3,.figure-title{font-size:1.125rem;font-weight:600;line-height:1.6;margin:24px 0 12px}
+.guide dl,.guide dd,.guide ol{margin:0}
+.guide dt{font-weight:600;color:var(--blue);margin:16px 0 4px}
+.guide ol{padding-left:1.6em}
+.guide li{padding-left:4px;margin-bottom:12px}
+.guide li::marker{color:var(--blue);font-weight:600}
+.guide figure{margin:24px 0 0;border-top:1px solid var(--line)}
+.guide figure>svg{display:block;width:100%;max-width:470px;margin:auto;font-family:inherit}
+.guide text{font-size:16px;font-weight:600}
+.axis,.legend{font-size:.9375rem;line-height:1.6;overflow-wrap:anywhere}
+.axis{max-width:470px;margin:auto}
+.horizontal{text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0}
+.line-name{min-width:0}
+.line-name>svg{margin-right:6px}
+.guide figcaption{color:#494d56}
