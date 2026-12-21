@@ -130,7 +130,10 @@ function renderCard(q) {
     summary.textContent = details.open ? '收起答案与解析' : '显示答案与解析';
     if (details.open && details.children.length === 1) {
       if (q.kind === 'choice') { const answer = document.createElement('p'); answer.textContent = `参考答案：${q.answer}`; details.append(answer); }
-      details.append(textBlock(q.solution));
+      details.append(textBlock(q.solution.replace('交叉价格弹性为零不代表希克斯需求与 $p_y$ 无关，后者仍包含 $p_y$。','这里马歇尔需求的交叉价格弹性为零，希克斯需求仍随 $p_y$ 变化。')));
+      const notes = document.createElement('div');
+      details.append(notes);
+      loadGuide(notes, q);
       if (q.kind === 'essay') {
         const row = document.createElement('div'); row.className = 'answerrow';
         for (const [text, result] of [['我已掌握','correct'],['需要复习','wrong']]) {
@@ -171,12 +174,13 @@ $('shuffle').onclick = () => {
 };
 $('reset-order').onclick = () => {questions = [...bank.questions];page=1;render();};
 $('close-viewer').onclick = () => $('viewer').close();
-$('help').onclick = () => {$('viewer-title').textContent='使用说明';$('viewer-content').replaceChildren(textBlock('上册单选第 1～205 题，下册单选第 206～398 题。两册计算题分别编号，可在分组中选择。\n\n点选答案后提交，或输入字母按回车。计算题展开解析后可自评。读图题附文字版图示信息。\n\n跳转按当前筛选结果的顺序定位，搜索可直接输入原题号。'));$('viewer').showModal();};
+$('help').onclick = () => {$('viewer-title').textContent='使用说明';$('viewer-content').replaceChildren(textBlock('上册单选第 1～205 题，下册单选第 206～398 题。两册计算题分别编号，可在分组中选择。\n\n点选答案后提交，或输入字母按回车。计算题展开解析后可自评。展开解析可查看概念、推导和读图题的图解。\n\n跳转按当前筛选结果的顺序定位，搜索可直接输入原题号。'));$('viewer').showModal();};
 $('clear').onclick = () => {$('clear-confirm').hidden = false;};
 $('clear-no').onclick = () => {$('clear-confirm').hidden = true;};
 $('clear-yes').onclick = () => {records={};save();render();$('clear-confirm').hidden=true;};
 fetch('questions.json?v=both-1').then(response => {if(!response.ok) throw new Error('题库请求失败'); return response.json();}).then(data => {
   bank=data;questions=[...bank.questions];
+  questions.forEach((q,i) => { q.guideFile = 'abc'[Math.floor(i / 138)]; });
   const requested=location.hash.match(/^#q=([a-z0-9]+)$/)?.[1];
   if(requested) page=Math.max(1,questions.findIndex(q=>String(q.kind === 'choice' ? q.number : q.id)===requested)+1);
   updateSummary();render();

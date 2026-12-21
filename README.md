@@ -12,8 +12,10 @@
 
 GitHub Pages：以 main 分支根目录作为发布源。答题数据只存储在浏览器 localStorage 中，不会上传；清除浏览器数据后进度会丢失。
 
-原册未提供文字解释的题目只展示原有答案。计算题不采用关键词自动评分。
+展开后先显示原有答案和解析，再按需加载概念、解题步骤和相关图示。计算题不采用关键词自动评分。
 
-验证内容完整性及全部 LaTeX：`node --test tests/content.test.cjs`。
+讲解按题库顺序每 138 道一组保存在 `guides/{a,b,c}.json`，组内用原题 ID 关联。图示使用左下角为原点的 0 至 100 归一化坐标，折线、标记点和着色区域由浏览器绘制为 SVG。
+
+运行 `node --test tests/*.test.cjs` 检查内容完整性、图示坐标和 LaTeX。
 
 KaTeX 官方接口说明：https://katex.org/docs/api 。第三方许可证位于 `vendor/katex/LICENSE`。

@@ -75,11 +75,15 @@ function studyGuide(guide) {
   }
   section.append(list);
   heading('解题思路');
-  const steps = document.createElement('ol');
+  const multiple = guide.steps.length > 1;
+  const steps = document.createElement(multiple ? 'ol' : 'div');
   for (const step of guide.steps) {
-    const li = document.createElement('li');
-    li.append(textBlock(step));
-    steps.append(li);
+    const paragraph = textBlock(step);
+    if (multiple) {
+      const li = document.createElement('li');
+      li.append(paragraph);
+      steps.append(li);
+    } else steps.append(paragraph);
   }
   section.append(steps);
   for (const graph of guide.graphs || []) section.append(diagram(graph));
