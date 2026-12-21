@@ -13,6 +13,15 @@ function diagram(graph) {
   svg.append(svgElement('path', {d:'M14 12L18 4L22 12M18 4V214H334L326 210M334 214L326 218', stroke:'#525660', fill:'none','stroke-width':1.5}));
   const legend = document.createElement('div');
   legend.className = 'legend';
+  for (const [name, vertices] of graph.areas || []) {
+    const points = vertices.map(([x,y]) => X(x)+','+Y(y)).join(' ');
+    svg.append(svgElement('polygon',{points,fill:'#ffd498','fill-opacity':0.72}));
+    const item = textBlock(name,'line-name');
+    const key = svgElement('svg',{viewBox:'0 0 26 10',width:26,height:10,'aria-hidden':true});
+    key.append(svgElement('rect',{width:26,height:10,fill:'#ffd498'}));
+    item.prepend(key);
+    legend.append(item);
+  }
   graph.lines.forEach(([name, samples], i) => {
     const color = ['#2458b8','#b94719','#613c99','#41454e','#9b2062','#167eac'][i%6];
     const dash = /虚线|自然失业率|辅助线/.test(name) ? '4 4' : ['none','8 3','none','5 3','none','3 3'][i%6];
@@ -75,4 +84,27 @@ function studyGuide(guide) {
   section.append(steps);
   for (const graph of guide.graphs || []) section.append(diagram(graph));
   return section;
+}
+
+// Fetch only the part needed on first expansion. A failed request can be retried.
+const guideFiles = new Map();
+async function loadGuide(container, q) {
+  const file = q.guideFile;
+  container.textContent = '正在加载概念与推导…';
+  if (!guideFiles.has(file)) {
+    guideFiles.set(file, fetch('guides/' + file + '.json?v=1').then(response => {
+      if (!response.ok) throw new Error('加载失败');
+      return response.json();
+    }));
+  }
+  try {
+    const guides = await guideFiles.get(file);
+    container.replaceChildren(studyGuide(guides[q.id]));
+  } catch {
+    guideFiles.delete(file);
+    const retry = document.createElement('button');
+    retry.textContent = '重新加载详细解析';
+    retry.onclick = () => loadGuide(container, q);
+    container.replaceChildren(retry);
+  }
 }
